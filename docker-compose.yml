@@ -47,7 +47,7 @@ services:
   # deploy/keycloak/realm-cwl.json via --import-realm.
   # --------------------------------------------------------------------- #
   idp_engine:
-    image: quay.io/keycloak/keycloak:26.3.2@sha256:98fab020a3a490aba0978f237e2a06cd0ea42bf149c6cf10f11c0aaf27728ff2
+    image: quay.io/keycloak/keycloak:26.8.4@sha256:787cf57bff6f1b363a17e15bb87e08b9807159c67c22dc643cf794b740157504
     container_name: cwl_idp_engine
     restart: unless-stopped
     command: >
