@@ -5,6 +5,10 @@ Keep a Changelog, and releases use semantic versioning.
 
 ## [Unreleased]
 
+### Security
+
+- Update both digest-pinned Keycloak deployment paths from 26.3.2 to 26.8.4; document the cross-minor database upgrade and rollback requirements.
+
 ### Added
 
 - `keyverse.subject-assertion/v1` (ADR-0020, #155): an offline ES256/RS256 ID
