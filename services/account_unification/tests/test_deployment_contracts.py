@@ -102,3 +102,18 @@ def test_local_seed_keeps_registration_disabled_by_default() -> None:
     assert '"--registration-token"' in seed_tool
     assert 'default=""' in seed_tool
     assert "if not args.registration_token" in seed_tool
+
+
+def test_keycloak_image_is_patched_and_locked_identically_in_compose_and_helm() -> None:
+    """Both deploy paths must use a patched Keycloak version and the same immutable image."""
+    compose = yaml.safe_load(
+        (_repository_root() / "docker-compose.yml").read_text(encoding="utf-8")
+    )
+    image = _helm_values()["keycloak"]["image"]
+    assert tuple(int(part) for part in image["tag"].split(".")) >= (26, 8, 4)
+    digest = image["digest"]
+    assert digest.startswith("sha256:") and len(digest) == 71
+    assert all(char in "0123456789abcdef" for char in digest[7:])
+    assert compose["services"]["idp_engine"]["image"] == (
+        f"{image['repository']}:{image['tag']}@{digest}"
+    )

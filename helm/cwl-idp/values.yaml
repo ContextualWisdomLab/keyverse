@@ -37,8 +37,8 @@ keycloak:
   enabled: true
   image:
     repository: quay.io/keycloak/keycloak
-    tag: "26.3.2"
-    digest: "sha256:98fab020a3a490aba0978f237e2a06cd0ea42bf149c6cf10f11c0aaf27728ff2"
+    tag: "26.8.4"
+    digest: "sha256:787cf57bff6f1b363a17e15bb87e08b9807159c67c22dc643cf794b740157504"
     pullPolicy: IfNotPresent
   replicaCount: 1
   hostname: "http://localhost:8080"

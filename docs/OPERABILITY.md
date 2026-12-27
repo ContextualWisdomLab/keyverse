@@ -106,6 +106,39 @@ Back up Keycloak PostgreSQL and Keyverse-owned configuration/audit/intent/receip
 - roll back application/config where safe and use supported DB backup/restore for incompatible schema migrations;
 - re-run convergence and protocol acceptance after rollback.
 
+### Keycloak 26.3.2 to 26.8.4
+
+The Compose and Helm defaults use the same official Quay multi-platform image
+index digest for 26.8.4 (published 2026-12-21). This is a cross-minor upgrade,
+not an eligible rolling patch upgrade. Do not let a multi-replica StatefulSet
+roll from 26.3 to 26.8 one replica at a time. Before changing image references,
+quiesce Keycloak and dependent reconciliation/provisioning traffic, stop all
+old Keycloak instances, and back up the current installation, Keycloak database,
+and separate Keyverse state. Rehearse the upgrade on a disposable database
+restore. In Helm, scale the old Keycloak workload to zero and verify all old
+pods stopped before applying the new release/image and restoring the intended
+replica count; for Compose, stop the old engine before starting the new image.
+Do not delete PostgreSQL volumes.
+
+Review the [26.8.4 release](https://github.com/keycloak/keycloak/releases/tag/26.8.4)
+and each intervening minor in the [upgrading guide](https://www.keycloak.org/docs/26.8.4/upgrading/).
+Test the existing read-only-root/non-root Helm runtime, realm import/DB
+migration, health at management port 9000, passkeys and required actions,
+OIDC PKCE/issuer/audience/redirect/logout, federated SAML/OIDC and LDAP,
+SCIM reconciliation, and SMTP STARTTLS where enabled. The newer STARTTLS
+contract fails without a successful TLS negotiation; do not disable it to
+work around a broken SMTP server. Check changed dynamic client registration
+policies against the actual registration mode rather than removing protections.
+Existing realm imports may be skipped on startup; verify migrated state rather
+than assuming the portable realm overwrites deployed realms.
+
+If schema migration or acceptance fails, stop the new engine, restore the old
+installation/image AND its pre-upgrade database backup before restarting
+26.3.2; rolling back the Helm revision or image alone is not a supported
+database rollback. Distinguish static pin tests and clean-install smoke from
+an actual previous-version migration rehearsal. No deployment is implied by
+this source update.
+
 ## Automation incident RCA
 
 PR #74 demonstrates that a workflow can appear successful while doing no useful work if a GitHub API gate fails open. Scheduled governance must classify transport failure separately from a valid empty/unhealthy result, fit its time budget, keep provider secrets in the broker phase only, and require exact `success` for protected evidence. With PR #74 integrated, operational closure requires a real protected-main scheduled/manual run.
